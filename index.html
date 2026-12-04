@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>BatInvest v0.9 — Wall Display</title>
+<title>BatInvest v0.10 — Wall Display</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <style>
@@ -215,11 +215,11 @@ html,body{background:#101216;color:#f5f6f7;}
 .dialog button,.dialog select,.dialog input,.dialog textarea,.setting-row{background:#20242a;border-color:#444b55;}
 #notice{background:#292f38;border:1px solid #535d6b;}
 .preview-shell{outline-color:#434954;}
-/* v0.9: standalone wall display; no new dependencies or network access. */
+/* v0.10: standalone wall display; no new dependencies or network access. */
 body.presentation{padding:0;overflow:hidden;height:100%;}
 body.presentation .preview-tools{display:none;}
 body.presentation .preview-shell{outline:0;border-radius:0;}
-/* v0.9: use the space freed by the footer; larger touch targets. */
+/* v0.10: use the space freed by the footer; larger touch targets. */
 #homeBtn{margin-right:8px;margin-left:10px;}
 .range-row{padding:10px 16px 16px;}
 .range-btn{height:48px;}
@@ -229,6 +229,8 @@ body.presentation .preview-shell{outline:0;border-radius:0;}
 .nav-dots button.active:after{left:2px;width:22px;background:#f2f4f7;}
 #calendarDate{font-size:13px;font-weight:600;}
 .preview-mobile{overflow:hidden;}
+/* Vertical list gestures are handled locally; keep native scroll for Settings. */
+.scroll-viewport,.scroll-content,.asset-row{-webkit-user-select:none;user-select:none;touch-action:none;}
 </style></head><body>
 <div class="preview-tools" id="previewTools">
   <h1>BatInvest · iPad 2 preview</h1>
@@ -238,7 +240,7 @@ body.presentation .preview-shell{outline:0;border-radius:0;}
   <div class="ruler" id="ruler"></div><p>Adjust the slider until this line measures exactly 10 cm on your monitor.</p>
 </div>
 <div class="preview-shell" id="previewShell"><div class="app" id="app">
-<div class="statusbar"><div id="calendarDate"></div><div>BatInvest v0.9</div></div>
+<div class="statusbar"><div id="calendarDate"></div><div>BatInvest v0.10</div></div>
 <div class="topmeta"><div><div class="brand">BatInvest</div><div class="card-sub" id="modeLabel">DEMO · Sample data only</div></div><div class="submeta"><div class="pill" id="feedStatus">Market: Demo · Updated: —</div>
 <button class="refresh-btn" id="homeBtn" type="button" title="Home" aria-label="Home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 15L16 5l12 10M8 13v14h6v-8h4v8h6V13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <button class="refresh-btn" id="refreshBtn" type="button" title="Refresh BatInvest" aria-label="Refresh BatInvest"><svg viewBox="0 0 32 32"><path d="M26 13a10 10 0 0 0-17-5L5 12 M5 5v7h7 M6 19a10 10 0 0 0 17 5l4-4 M27 27v-7h-7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -378,19 +380,48 @@ if(has){html+='<svg id="ch'+i+'" viewBox="0 0 920 360" preserveAspectRatio="none
 html+='</div></div><div class="range-row">';['1H','5H','1D','1W','1M','1Y','5Y','MAX'].forEach(function(r){html+='<button class="range-btn'+(r==='1D'?' active':'')+'" '+(!has?'disabled':'')+'>'+r+'</button>';});return html+'</div>'+'</div></section>';}
 function cfgFor(a,i){var v=val(a),seed=i+1,base=100,data=[],n=14;for(var j=0;j<n;j++){var x=j/(n-1);data.push(100+v*x+Math.sin(Math.PI*x)*(Math.sin(j*1.7+seed)*1.1+Math.cos(j*.8)*.6));}return {svg:'ch'+i,line:'li'+i,area:'ar'+i,grid:'gr'+i,labels:'la'+i,vline:'vl'+i,hline:'hl'+i,focus:'fo'+i,tooltip:'tt'+i,wrap:'cw'+i,base:base,daily:v,seed:seed,longReturns:{'1W':v*1.4+seed*.8,'1M':v*.8+seed*3,'1Y':seed*12+v,'5Y':seed*27+v,'MAX':seed*46+v},data:data};}
 function rowMarkup(a,i){var v=val(a);return '<button type="button" class="asset-row" data-asset="'+i+'"><span class="asset-left"><span class="ticker">'+esc(a.ticker)+'</span><span class="company">'+esc(a.name)+'</span></span><span class="asset-right"><span class="asset-pct '+cls(v)+'">'+fmt(v)+arrow(v)+'</span></span></button>';}
-function layoutRows(){if(!viewport||!content)return;offset=0;content.style.webkitTransform=content.style.transform='translateY(0px)';var h=viewport.clientHeight||570,n=shown.length;if(!n){cycle=0;content.innerHTML='<p style="font-size:26px;padding:20px">Add a ticker in Settings.</p>';return;}var rowH=Math.max(68,Math.min(100,Math.floor(h/n)-4)),fs=Math.max(44,Math.min(65,Math.floor(rowH*.67)));var markup=shown.map(rowMarkup).join('');content.innerHTML=markup;function size(){var rows=content.querySelectorAll('.asset-row');for(var j=0;j<rows.length;j++){rows[j].style.height=rowH+'px';var tk=rows[j].querySelector('.ticker');tk.style.fontSize=fs+'px';if(tk.textContent.length>7)tk.style.fontSize=Math.max(28,Math.floor(fs*7/tk.textContent.length))+'px';rows[j].querySelector('.asset-pct').style.fontSize=Math.max(48,fs)+'px';}}size();var first=content.querySelector('.asset-row');var one=first?first.offsetHeight+4:rowH+4;cycle=n*one>h?n*one:0;if(cycle){content.innerHTML=markup+markup;size();} }
+function layoutRows(){if(!viewport||!content)return;cancelGesture();offset=0;content.style.webkitTransform=content.style.transform='translateY(0px)';var h=viewport.clientHeight||570,n=shown.length;if(!n){cycle=0;content.innerHTML='<p style="font-size:26px;padding:20px">Add a ticker in Settings.</p>';return;}var rowH=Math.max(68,Math.min(100,Math.floor(h/n)-4)),fs=Math.max(44,Math.min(65,Math.floor(rowH*.67)));var markup=shown.map(rowMarkup).join('');content.innerHTML=markup;function size(){var rows=content.querySelectorAll('.asset-row');for(var j=0;j<rows.length;j++){rows[j].style.height=rowH+'px';var tk=rows[j].querySelector('.ticker');tk.style.fontSize=fs+'px';if(tk.textContent.length>7)tk.style.fontSize=Math.max(28,Math.floor(fs*7/tk.textContent.length))+'px';rows[j].querySelector('.asset-pct').style.fontSize=Math.max(48,fs)+'px';}}size();var first=content.querySelector('.asset-row');var one=first?first.offsetHeight+4:rowH+4;cycle=n*one>h?n*one:0;if(cycle){content.innerHTML=markup+markup;size();var allRows=content.querySelectorAll('.asset-row');cycle=allRows[n].offsetTop-allRows[0].offsetTop||cycle;} }
 function draw(){shown=ordered();charts={};var html='<section class="page"><div class="overview-layout"><div class="card list-card"><div class="card-header list-head"><div class="card-title">Overview</div><div class="card-sub">Daily change · '+shown.length+' tickers</div></div><div class="portfolio-list"><div class="scroll-viewport" id="scrollViewport"><div class="scroll-content" id="scrollContent"></div></div></div></div></section>';
 var good=shown.filter(function(a){return val(a)!==null;}).sort(function(a,b){return val(b)-val(a);}),best=good[0],worst=good[good.length-1],up=good.filter(function(a){return val(a)>0;}).length,down=good.filter(function(a){return val(a)<0;}).length;
 html+='<section class="page"><div class="card summary-page"><h2>Today</h2><div class="card-sub">'+(state.mode==='demo'?'Sample daily movements · not real prices':'Verified market data not connected')+'</div><div class="summary-grid">'+cardstat('Best performer',best?esc(best.ticker)+' '+fmt(val(best)):'N/A',best?cls(val(best)):'flat')+cardstat('Worst performer',worst?esc(worst.ticker)+' '+fmt(val(worst)):'N/A',worst?cls(val(worst)):'flat')+cardstat('Advancing',good.length?up+' / '+good.length:'N/A','up')+cardstat('Declining',good.length?down+' / '+good.length:'N/A','down')+cardstat('Unchanged',good.length?good.length-up-down:'N/A','flat')+cardstat('Unavailable',shown.length-good.length)+'</div>'+'</div></section>';
 for(var i=0;i<shown.length;i++)html+=chartMarkup(shown[i],i);
 html+='<section class="page"><div class="card summary-page"><h2>Market Status</h2><div class="card-sub">Official exchange data only · no provider connected</div><div class="summary-grid">'+cardstat('Market status','Unavailable','flat')+cardstat('Last official update','—')+cardstat('Data source','Not connected')+cardstat('Data delay','Unknown')+'</div>'+'</div></section>';
 carousel.innerHTML=html;total=shown.length+3;viewport=el('scrollViewport');content=el('scrollContent');layoutRows();var dots='';for(i=0;i<total;i++)dots+='<button type="button" data-page="'+i+'" aria-label="Page '+(i+1)+'"></button>';el('navDots').innerHTML=dots;el('modeLabel').textContent=state.mode==='demo'?'DEMO · Sample data only':'OFFICIAL ONLY · No feed connected';el('feedStatus').textContent=state.mode==='demo'?'Market: Demo · Updated: Sample data':'Market: Unknown · Updated: —';goTo(0);}
-function goTo(i){page=Math.max(0,Math.min(total-1,i));carousel.style.webkitTransform=carousel.style.transform='translateX('+(-100*page)+'%)';var dots=el('navDots').querySelectorAll('button');for(var j=0;j<dots.length;j++)dots[j].className=j===page?'active':'';var k=page-2;if(k>=0&&k<shown.length&&val(shown[k])!==null&&!charts[k]){createChart(cfgFor(shown[k],k));charts[k]=true;}if(page===0){offset=0;content.style.webkitTransform=content.style.transform='translateY(0px)';}}
+function goTo(i){cancelGesture();page=Math.max(0,Math.min(total-1,i));carousel.style.webkitTransform=carousel.style.transform='translateX('+(-100*page)+'%)';var dots=el('navDots').querySelectorAll('button');for(var j=0;j<dots.length;j++)dots[j].className=j===page?'active':'';var k=page-2;if(k>=0&&k<shown.length&&val(shown[k])!==null&&!charts[k]){createChart(cfgFor(shown[k],k));charts[k]=true;}if(page===0){offset=0;content.style.webkitTransform=content.style.transform='translateY(0px)';}}
 function ancestor(target,attr,stop){while(target&&target!==stop){if(target.getAttribute&&target.getAttribute(attr)!==null)return target;target=target.parentNode;}return null;}
-carousel.addEventListener('click',function(e){var a=ancestor(e.target,'data-asset',carousel);if(a)goTo(Number(a.getAttribute('data-asset'))+2);},false);
+carousel.addEventListener('click',function(e){var a=ancestor(e.target,'data-asset',carousel);if(a){if(Date.now()<suppressClickUntil){e.preventDefault();return;}goTo(Number(a.getAttribute('data-asset'))+2);}},false);
 el('navDots').onclick=function(e){var d=ancestor(e.target,'data-page',this);if(d)goTo(Number(d.getAttribute('data-page')));};
-var pauseScrollUntil=0;var sx=null,sy=null,wrap=el('wrap');wrap.addEventListener('touchstart',function(e){pauseScrollUntil=Date.now()+1800;sx=null;if(e.touches.length!==1)return;var t=e.target;while(t&&t!==wrap){if(t.classList&&t.classList.contains('chart-wrap'))return;t=t.parentNode;}sx=e.touches[0].clientX;sy=e.touches[0].clientY;},false);wrap.addEventListener('touchend',function(e){if(sx===null)return;var dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.2){e.preventDefault();goTo(page+(dx<0?1:-1));}sx=null;},false);wrap.addEventListener('touchcancel',function(){sx=null;},false);
-function frame(t){if(lastFrame&&page===0&&cycle&&!settingOpen&&Date.now()>pauseScrollUntil){offset=(offset+Math.min(t-lastFrame,50)*.017)%cycle;content.style.webkitTransform=content.style.transform='translateY('+(-offset)+'px)';}lastFrame=t;window.requestAnimationFrame(frame);}window.requestAnimationFrame(frame);
+var pauseScrollUntil=0,suppressClickUntil=0,gesture=null,wrap=el('wrap');
+function inside(node,parent){while(node){if(node===parent)return true;node=node.parentNode;}return false;}
+function cancelGesture(){gesture=null;}
+function pauseAuto(){pauseScrollUntil=Date.now()+5000;}
+function moveList(delta){if(!cycle||!content)return;offset=((offset+delta)%cycle+cycle)%cycle;content.style.webkitTransform=content.style.transform='translateY('+(-offset)+'px)';}
+function displayScale(){var r=viewport.getBoundingClientRect();return r.height/(viewport.clientHeight||1)||1;}
+wrap.addEventListener('touchstart',function(e){
+  cancelGesture();suppressClickUntil=0;
+  if(e.touches.length!==1||settingOpen)return;
+  var t=e.target;while(t&&t!==wrap){if(t.classList&&t.classList.contains('chart-wrap'))return;t=t.parentNode;}
+  var p=e.touches[0], inList=page===0&&viewport&&inside(e.target,viewport);
+  if(inList)pauseAuto();
+  gesture={x:p.clientX,y:p.clientY,lastY:p.clientY,axis:null,list:inList,scale:inList?displayScale():1};
+},false);
+wrap.addEventListener('touchmove',function(e){
+  if(!gesture)return;if(e.touches.length!==1){cancelGesture();return;}
+  var p=e.touches[0],g=gesture,dx=p.clientX-g.x,dy=p.clientY-g.y;
+  if(!g.axis&&Math.max(Math.abs(dx),Math.abs(dy))>=9){g.axis=Math.abs(dx)>Math.abs(dy)*1.2?'x':'y';}
+  if(g.axis==='y'&&g.list){e.preventDefault();pauseAuto();moveList((g.lastY-p.clientY)/g.scale);g.lastY=p.clientY;}
+  else if(g.axis==='x'){e.preventDefault();}
+},false);
+wrap.addEventListener('touchend',function(e){
+  if(!gesture)return;var g=gesture,p=e.changedTouches[0];cancelGesture();if(!p)return;
+  var dx=p.clientX-g.x,dy=p.clientY-g.y;
+  if(!g.axis&&Math.max(Math.abs(dx),Math.abs(dy))>=9)g.axis=Math.abs(dx)>Math.abs(dy)*1.2?'x':'y';
+  if(g.axis==='y'&&g.list){e.preventDefault();pauseAuto();moveList((g.lastY-p.clientY)/g.scale);suppressClickUntil=Date.now()+450;}
+  else if(g.axis==='x'){e.preventDefault();suppressClickUntil=Date.now()+450;if(Math.abs(dx)>45)goTo(page+(dx<0?1:-1));}
+},false);
+wrap.addEventListener('touchcancel',function(){if(gesture&&gesture.list)pauseAuto();cancelGesture();},false);
+wrap.addEventListener('wheel',function(e){if(page!==0||settingOpen||!cycle||!inside(e.target,viewport))return;e.preventDefault();pauseAuto();resetIdle();var d=e.deltaY*(e.deltaMode===1?24:e.deltaMode===2?viewport.clientHeight:1);moveList(d/displayScale());},false);
+function frame(t){if(lastFrame&&page===0&&cycle&&!settingOpen&&!gesture&&Date.now()>pauseScrollUntil){moveList(Math.min(t-lastFrame,50)*.017);}lastFrame=t;window.requestAnimationFrame(frame);}window.requestAnimationFrame(frame);
 function message(s){el('settingsMessage').textContent=s;}
 function settingsDraw(){el('sort').value=state.sort;el('mode').value=state.mode;var h='';state.items.forEach(function(a,i){h+='<div class="setting-row"><span class="symbol">'+esc(a.ticker)+'</span><span class="name">'+esc(a.name)+'</span><button data-move="'+i+':-1" '+(i===0?'disabled':'')+'>↑</button><button data-move="'+i+':1" '+(i===state.items.length-1?'disabled':'')+'>↓</button><button data-remove="'+i+'">Remove</button></div>';});el('settingsList').innerHTML=h;storageText();}
 function changed(){persist();settingsDraw();draw();}
