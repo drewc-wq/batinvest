@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>BatInvest v0.10 — Wall Display</title>
+<title>BatInvest v0.11 — Wall Display</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <style>
@@ -215,11 +215,11 @@ html,body{background:#101216;color:#f5f6f7;}
 .dialog button,.dialog select,.dialog input,.dialog textarea,.setting-row{background:#20242a;border-color:#444b55;}
 #notice{background:#292f38;border:1px solid #535d6b;}
 .preview-shell{outline-color:#434954;}
-/* v0.10: standalone wall display; no new dependencies or network access. */
+/* v0.11: standalone wall display; no new dependencies or network access. */
 body.presentation{padding:0;overflow:hidden;height:100%;}
 body.presentation .preview-tools{display:none;}
 body.presentation .preview-shell{outline:0;border-radius:0;}
-/* v0.10: use the space freed by the footer; larger touch targets. */
+/* v0.11: use the space freed by the footer; larger touch targets. */
 #homeBtn{margin-right:8px;margin-left:10px;}
 .range-row{padding:10px 16px 16px;}
 .range-btn{height:48px;}
@@ -231,6 +231,11 @@ body.presentation .preview-shell{outline:0;border-radius:0;}
 .preview-mobile{overflow:hidden;}
 /* Vertical list gestures are handled locally; keep native scroll for Settings. */
 .scroll-viewport,.scroll-content,.asset-row{-webkit-user-select:none;user-select:none;touch-action:none;}
+/* Timing preferences: two independent controls, compatible with legacy Safari. */
+.timing-settings{margin:12px 0;padding:12px;background:#1b1e23;border:1px solid #30343b;border-radius:10px;}
+.timing-settings h3{margin:0 0 7px;font-size:18px;}
+.timing-settings .settings-line{margin:6px 0;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between;}
+.timing-settings select{min-width:170px;max-width:48%;}
 </style></head><body>
 <div class="preview-tools" id="previewTools">
   <h1>BatInvest · iPad 2 preview</h1>
@@ -240,7 +245,7 @@ body.presentation .preview-shell{outline:0;border-radius:0;}
   <div class="ruler" id="ruler"></div><p>Adjust the slider until this line measures exactly 10 cm on your monitor.</p>
 </div>
 <div class="preview-shell" id="previewShell"><div class="app" id="app">
-<div class="statusbar"><div id="calendarDate"></div><div>BatInvest v0.10</div></div>
+<div class="statusbar"><div id="calendarDate"></div><div>BatInvest v0.11</div></div>
 <div class="topmeta"><div><div class="brand">BatInvest</div><div class="card-sub" id="modeLabel">DEMO · Sample data only</div></div><div class="submeta"><div class="pill" id="feedStatus">Market: Demo · Updated: —</div>
 <button class="refresh-btn" id="homeBtn" type="button" title="Home" aria-label="Home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 15L16 5l12 10M8 13v14h6v-8h4v8h6V13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <button class="refresh-btn" id="refreshBtn" type="button" title="Refresh BatInvest" aria-label="Refresh BatInvest"><svg viewBox="0 0 32 32"><path d="M26 13a10 10 0 0 0-17-5L5 12 M5 5v7h7 M6 19a10 10 0 0 0 17 5l4-4 M27 27v-7h-7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -248,6 +253,10 @@ body.presentation .preview-shell{outline:0;border-radius:0;}
 <div class="carousel-wrap" id="wrap"><div class="carousel" id="carousel"></div></div><div class="nav-dots" id="navDots"></div><div id="notice" role="status"></div>
 <div class="overlay" id="settings"><div class="dialog"><button class="close" id="closeSettings">Done</button><h2>Settings</h2><p>Watchlist only. No account, money or broker credentials. Your configuration stays in this browser.</p>
 <div class="settings-line"><label for="sort">Sort:</label><select id="sort"><option value="custom">Custom order</option><option value="best">Best first</option><option value="worst">Worst first</option><option value="az">A–Z</option></select> <label for="mode">Data:</label><select id="mode"><option value="demo">Demo</option><option value="official">Official only (not connected)</option></select></div>
+<div class="timing-settings"><h3>Display behavior</h3>
+<div class="settings-line"><label for="homeDelay">Auto return to Home</label><select id="homeDelay"><option value="0">Off</option><option value="1">1 minute</option><option value="2">2 minutes</option><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">60 minutes</option></select></div>
+<div class="settings-line"><label for="scrollDelay">Resume auto-scroll after</label><select id="scrollDelay"><option value="0">Off (manual only)</option><option value="1">1 second</option><option value="3">3 seconds</option><option value="5">5 seconds</option><option value="10">10 seconds</option><option value="15">15 seconds</option><option value="30">30 seconds</option></select></div>
+<p>Auto-scroll runs only when the watchlist does not fit. Manual scrolling remains available when auto-scroll is off.</p></div>
 <div id="settingsList" class="settings-list"></div><div class="settings-line"><input id="tickerInput" maxlength="15" placeholder="Ticker" autocapitalize="characters"><input id="nameInput" maxlength="60" placeholder="Company (optional)"><button id="addBtn">Add</button></div>
 <p id="storageStatus"></p><div class="settings-line"><button id="backupBtn">Backup settings</button><button id="importBtn">Restore backup</button><button id="resetBtn">Restore demo list</button></div><div id="backupBox" style="display:none"><textarea id="backupText" aria-label="Settings backup" placeholder="Paste a BatInvest backup here"></textarea><button id="applyBackup">Apply backup</button><p>Copy this text somewhere private to keep a backup.</p></div><p id="settingsMessage" role="status"></p></div></div>
 </div></div><script>
@@ -360,8 +369,9 @@ var KEY='batinvest.settings.v06', maxItems=24, sortModes=['custom','best','worst
 var demo=[['NVDA','NVIDIA Corporation',-7.81],['TSLA','Tesla, Inc.',3.44],['AAPL','Apple Inc.',1.14],['MSFT','Microsoft Corp.',2.61],['AMZN','Amazon.com, Inc.',-.42],['PLTR','Palantir Technologies',4.26],['META','Meta Platforms',.05],['GOOGL','Alphabet Inc.',0]];
 function el(id){return document.getElementById(id);}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
-function defaults(){return {version:1,sort:'custom',mode:'demo',items:demo.map(function(d){return {ticker:d[0],name:d[1]};})};}
-function valid(s){if(!s||s.version!==1||sortModes.indexOf(s.sort)<0||['demo','official'].indexOf(s.mode)<0||!Array.isArray(s.items)||s.items.length>maxItems)return null;var seen={},items=[];for(var i=0;i<s.items.length;i++){var a=s.items[i];if(!a||typeof a.ticker!=='string'||!/^[A-Z0-9][A-Z0-9.:-]{0,14}$/.test(a.ticker)||typeof a.name!=='string'||a.name.length>60||Object.prototype.hasOwnProperty.call(seen,a.ticker))return null;seen[a.ticker]=true;items.push({ticker:a.ticker,name:a.name});}return {version:1,sort:s.sort,mode:s.mode,items:items};}
+var homeDelays=[0,1,2,5,10,15,30,60],scrollDelays=[0,1,3,5,10,15,30];
+function defaults(){return {version:1,sort:'custom',mode:'demo',homeDelay:5,scrollDelay:3,items:demo.map(function(d){return {ticker:d[0],name:d[1]};})};}
+function valid(s){if(!s||s.version!==1||sortModes.indexOf(s.sort)<0||['demo','official'].indexOf(s.mode)<0||!Array.isArray(s.items)||s.items.length>maxItems)return null;var seen={},items=[];for(var i=0;i<s.items.length;i++){var a=s.items[i];if(!a||typeof a.ticker!=='string'||!/^[A-Z0-9][A-Z0-9.:-]{0,14}$/.test(a.ticker)||typeof a.name!=='string'||a.name.length>60||Object.prototype.hasOwnProperty.call(seen,a.ticker))return null;seen[a.ticker]=true;items.push({ticker:a.ticker,name:a.name});}return {version:1,sort:s.sort,mode:s.mode,homeDelay:homeDelays.indexOf(s.homeDelay)>=0?s.homeDelay:5,scrollDelay:scrollDelays.indexOf(s.scrollDelay)>=0?s.scrollDelay:3,items:items};}
 var state=defaults(), storageOK=false, loadProblem=false;
 try{var raw=localStorage.getItem(KEY);if(raw){var parsed=valid(JSON.parse(raw));if(parsed)state=parsed;else loadProblem=true;}localStorage.setItem(KEY+'.probe','1');storageOK=localStorage.getItem(KEY+'.probe')==='1';localStorage.removeItem(KEY+'.probe');}catch(e){storageOK=false;}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(state));storageOK=localStorage.getItem(KEY)===JSON.stringify(state);if(storageOK)loadProblem=false;}catch(e){storageOK=false;}storageText();return storageOK;}
@@ -394,7 +404,7 @@ el('navDots').onclick=function(e){var d=ancestor(e.target,'data-page',this);if(d
 var pauseScrollUntil=0,suppressClickUntil=0,gesture=null,wrap=el('wrap');
 function inside(node,parent){while(node){if(node===parent)return true;node=node.parentNode;}return false;}
 function cancelGesture(){gesture=null;}
-function pauseAuto(){pauseScrollUntil=Date.now()+5000;}
+function pauseAuto(){pauseScrollUntil=Date.now()+state.scrollDelay*1000;}
 function moveList(delta){if(!cycle||!content)return;offset=((offset+delta)%cycle+cycle)%cycle;content.style.webkitTransform=content.style.transform='translateY('+(-offset)+'px)';}
 function displayScale(){var r=viewport.getBoundingClientRect();return r.height/(viewport.clientHeight||1)||1;}
 wrap.addEventListener('touchstart',function(e){
@@ -416,31 +426,34 @@ wrap.addEventListener('touchend',function(e){
   if(!gesture)return;var g=gesture,p=e.changedTouches[0];cancelGesture();if(!p)return;
   var dx=p.clientX-g.x,dy=p.clientY-g.y;
   if(!g.axis&&Math.max(Math.abs(dx),Math.abs(dy))>=9)g.axis=Math.abs(dx)>Math.abs(dy)*1.2?'x':'y';
-  if(g.axis==='y'&&g.list){e.preventDefault();pauseAuto();moveList((g.lastY-p.clientY)/g.scale);suppressClickUntil=Date.now()+450;}
+  if(g.list)pauseAuto();
+  if(g.axis==='y'&&g.list){e.preventDefault();moveList((g.lastY-p.clientY)/g.scale);suppressClickUntil=Date.now()+450;}
   else if(g.axis==='x'){e.preventDefault();suppressClickUntil=Date.now()+450;if(Math.abs(dx)>45)goTo(page+(dx<0?1:-1));}
 },false);
 wrap.addEventListener('touchcancel',function(){if(gesture&&gesture.list)pauseAuto();cancelGesture();},false);
 wrap.addEventListener('wheel',function(e){if(page!==0||settingOpen||!cycle||!inside(e.target,viewport))return;e.preventDefault();pauseAuto();resetIdle();var d=e.deltaY*(e.deltaMode===1?24:e.deltaMode===2?viewport.clientHeight:1);moveList(d/displayScale());},false);
-function frame(t){if(lastFrame&&page===0&&cycle&&!settingOpen&&!gesture&&Date.now()>pauseScrollUntil){moveList(Math.min(t-lastFrame,50)*.017);}lastFrame=t;window.requestAnimationFrame(frame);}window.requestAnimationFrame(frame);
+function frame(t){if(lastFrame&&state.scrollDelay>0&&page===0&&cycle&&!settingOpen&&!gesture&&Date.now()>=pauseScrollUntil){moveList(Math.min(t-lastFrame,50)*.017);}lastFrame=t;window.requestAnimationFrame(frame);}window.requestAnimationFrame(frame);
 function message(s){el('settingsMessage').textContent=s;}
-function settingsDraw(){el('sort').value=state.sort;el('mode').value=state.mode;var h='';state.items.forEach(function(a,i){h+='<div class="setting-row"><span class="symbol">'+esc(a.ticker)+'</span><span class="name">'+esc(a.name)+'</span><button data-move="'+i+':-1" '+(i===0?'disabled':'')+'>↑</button><button data-move="'+i+':1" '+(i===state.items.length-1?'disabled':'')+'>↓</button><button data-remove="'+i+'">Remove</button></div>';});el('settingsList').innerHTML=h;storageText();}
-function changed(){persist();settingsDraw();draw();}
+function settingsDraw(){el('sort').value=state.sort;el('mode').value=state.mode;el('homeDelay').value=String(state.homeDelay);el('scrollDelay').value=String(state.scrollDelay);var h='';state.items.forEach(function(a,i){h+='<div class="setting-row"><span class="symbol">'+esc(a.ticker)+'</span><span class="name">'+esc(a.name)+'</span><button data-move="'+i+':-1" '+(i===0?'disabled':'')+'>↑</button><button data-move="'+i+':1" '+(i===state.items.length-1?'disabled':'')+'>↓</button><button data-remove="'+i+'">Remove</button></div>';});el('settingsList').innerHTML=h;storageText();}
+function changed(){persist();settingsDraw();draw();pauseAuto();resetIdle();}
 el('settingsBtn').onclick=function(){settingOpen=true;el('settings').style.display='block';settingsDraw();message('');};
-function closeSettings(){settingOpen=false;el('settings').style.display='none';el('backupBox').style.display='none';el('backupText').value='';resetIdle();goTo(0);}
+function closeSettings(){settingOpen=false;el('settings').style.display='none';el('backupBox').style.display='none';el('backupText').value='';pauseAuto();resetIdle();goTo(0);}
 el('homeBtn').onclick=function(){if(settingOpen)closeSettings();else goTo(0);resetIdle();};el('closeSettings').onclick=closeSettings;el('sort').onchange=function(){state.sort=this.value;changed();};el('mode').onchange=function(){state.mode=this.value;changed();};
+el('homeDelay').onchange=function(){var v=Number(this.value);if(homeDelays.indexOf(v)>=0){state.homeDelay=v;persist();resetIdle();}};
+el('scrollDelay').onchange=function(){var v=Number(this.value);if(scrollDelays.indexOf(v)>=0){state.scrollDelay=v;persist();pauseAuto();resetIdle();}};
 el('addBtn').onclick=function(){var t=el('tickerInput').value.replace(/^\s+|\s+$/g,'').toUpperCase(),name=el('nameInput').value.replace(/^\s+|\s+$/g,''),d=demoData(t);if(!/^[A-Z0-9][A-Z0-9.:-]{0,14}$/.test(t)){message('Enter a valid ticker (up to 15 characters).');return;}if(state.items.some(function(a){return a.ticker===t;})){message('Ticker already in the list.');return;}if(state.items.length>=maxItems){message('Maximum 24 tickers on this device.');return;}state.items.push({ticker:t,name:name||(d?d[1]:'')});el('tickerInput').value=el('nameInput').value='';changed();message(t+' added. '+(d&&state.mode==='demo'?'Demo data only.':'No verified data yet.'));};
 el('settingsList').onclick=function(e){var r=ancestor(e.target,'data-remove',this),m=ancestor(e.target,'data-move',this);if(r){state.items.splice(Number(r.getAttribute('data-remove')),1);changed();message('Ticker removed.');}else if(m){var p=m.getAttribute('data-move').split(':'),a=Number(p[0]),b=a+Number(p[1]);if(b>=0&&b<state.items.length){var tmp=state.items[a];state.items[a]=state.items[b];state.items[b]=tmp;state.sort='custom';changed();}}};
 el('backupBtn').onclick=function(){el('backupBox').style.display='block';el('backupText').value=JSON.stringify(state);message('Copy the backup text to a private location.');};el('importBtn').onclick=function(){el('backupBox').style.display='block';el('backupText').value='';message('Paste a backup and press Apply backup.');};el('applyBackup').onclick=function(){try{if(el('backupText').value.length>16000)throw Error();var s=valid(JSON.parse(el('backupText').value));if(!s)throw Error();state=s;changed();el('backupBox').style.display='none';message('Backup restored.');}catch(e){message('Invalid backup. Nothing changed.');}};
-el('resetBtn').onclick=function(){if(window.confirm('Replace your watchlist with the demo list?')){state=defaults();changed();message('Demo list restored.');}};
+el('resetBtn').onclick=function(){if(window.confirm('Replace your watchlist with the demo list?')){var d=defaults();state.items=d.items;state.sort=d.sort;state.mode=d.mode;changed();message('Demo list restored.');}};
 el('refreshBtn').onclick=function(){if(persist()){window.location.reload();}else{draw();notice('Restarted in memory. Storage unavailable.');}};
 function updateDate(){var d=new Date(),days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];el('calendarDate').textContent=days[d.getDay()]+', '+months[d.getMonth()]+' '+d.getDate()+', '+d.getFullYear();}
 updateDate();setInterval(updateDate,15000);
 var idleTimer,lastActivity=Date.now();
-function checkIdle(){clearTimeout(idleTimer);var remaining=600000-(Date.now()-lastActivity);if(remaining<=0){if(settingOpen)closeSettings();else if(page!==0)goTo(0);return;}idleTimer=setTimeout(checkIdle,remaining);}
+function checkIdle(){clearTimeout(idleTimer);if(state.homeDelay===0)return;var remaining=state.homeDelay*60000-(Date.now()-lastActivity);if(remaining<=0){if(settingOpen)closeSettings();else if(page!==0)goTo(0);return;}idleTimer=setTimeout(checkIdle,remaining);}
 function resetIdle(){lastActivity=Date.now();checkIdle();}
 function resumeDisplay(){updateDate();checkIdle();}
 window.addEventListener('pageshow',resumeDisplay,false);window.addEventListener('focus',resumeDisplay,false);document.addEventListener('visibilitychange',function(){if(!document.hidden)resumeDisplay();},false);document.addEventListener('webkitvisibilitychange',function(){if(!document.webkitHidden)resumeDisplay();},false);
-['touchstart','touchmove','mousedown','keydown'].forEach(function(e){document.addEventListener(e,resetIdle,false);});document.addEventListener('keydown',function(e){if(settingOpen||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.keyCode===37)goTo(page-1);if(e.keyCode===39)goTo(page+1);if(e.keyCode===36)goTo(0);},false);
+['touchstart','touchmove','touchend','mousedown','keydown'].forEach(function(e){document.addEventListener(e,resetIdle,false);});document.addEventListener('keydown',function(e){if(settingOpen||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.keyCode===37)goTo(page-1);if(e.keyCode===39)goTo(page+1);if(e.keyCode===36)goTo(0);},false);
 draw();storageText();resetIdle();window.batinvestLayoutChanged=function(){layoutRows();};
 })();
 </script></body></html>
