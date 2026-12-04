@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>BatInvest v0.4 — iPad 2 preview</title>
+<title>BatInvest v0.5 — iPad 2 preview</title>
 <style>
   
   *{box-sizing:border-box;-webkit-tap-highlight-color: transparent;}
@@ -166,6 +166,8 @@
   .refresh-btn:active{background:#46505d;}
 
 
+  .range-btn{border:1px solid transparent;cursor:pointer;}
+  .period-caption{font-size:14px;color:#aeb5c2;padding:0 16px 8px;}
 </style>
 </head>
 <body>
@@ -255,7 +257,7 @@
               </div>
               <div class="submeta"><div class="pill"><span class="dot market-open"></span>Market Open · Updated 21:16 (Demo)</div></div>
             </div>
-            <div class="big-move down">-7.81%</div>
+            <div class="big-move down">-7.81%</div><div class="period-caption">1D · vs previous close · Demo</div>
             <div class="chart-card">
               <div class="chart-wrap" id="chartWrap1">
                 <div class="tooltip" id="tooltip1"></div>
@@ -291,12 +293,12 @@
           </div>
           <div class="detail-side">
             <div class="card">
-              <div class="card-header"><div><div class="card-title">Session Summary</div><div class="card-sub">Sample market data</div></div></div>
+              <div class="card-header"><div><div class="card-title">Period Summary</div><div class="card-sub">Fictional percentages</div></div></div>
               <div class="info-grid">
-                <div class="metric"><div class="m-label">Open</div><div class="m-value">140.10</div></div>
+                <div class="metric"><div class="m-label">First point</div><div class="m-value">140.10</div></div>
                 <div class="metric"><div class="m-label">High</div><div class="m-value">140.10</div></div>
                 <div class="metric"><div class="m-label">Low</div><div class="m-value">136.90</div></div>
-                <div class="metric"><div class="m-label">Prev close</div><div class="m-value">150.56</div></div>
+                <div class="metric"><div class="m-label">Last point</div><div class="m-value">150.56</div></div>
               </div>
             </div>
           </div>
@@ -314,7 +316,7 @@
               </div>
               <div class="submeta"><div class="pill"><span class="dot market-open"></span>Market Open · Updated 21:16 (Demo)</div></div>
             </div>
-            <div class="big-move up">+3.44%</div>
+            <div class="big-move up">+3.44%</div><div class="period-caption">1D · vs previous close · Demo</div>
             <div class="chart-card">
               <div class="chart-wrap" id="chartWrap2">
                 <div class="tooltip" id="tooltip2"></div>
@@ -350,12 +352,12 @@
           </div>
           <div class="detail-side">
             <div class="card">
-              <div class="card-header"><div><div class="card-title">Session Summary</div><div class="card-sub">Sample market data</div></div></div>
+              <div class="card-header"><div><div class="card-title">Period Summary</div><div class="card-sub">Fictional percentages</div></div></div>
               <div class="info-grid">
-                <div class="metric"><div class="m-label">Open</div><div class="m-value">241.00</div></div>
+                <div class="metric"><div class="m-label">First point</div><div class="m-value">241.00</div></div>
                 <div class="metric"><div class="m-label">High</div><div class="m-value">249.20</div></div>
                 <div class="metric"><div class="m-label">Low</div><div class="m-value">241.00</div></div>
-                <div class="metric"><div class="m-label">Prev close</div><div class="m-value">240.91</div></div>
+                <div class="metric"><div class="m-label">Last point</div><div class="m-value">240.91</div></div>
               </div>
             </div>
           </div>
@@ -460,103 +462,86 @@
   }
   requestAnimationFrame(autoScroll);
 
-  // Chart helper
-  function createChart(cfg){
-    var svg = document.getElementById(cfg.svg);
-    var line = document.getElementById(cfg.line);
-    var area = document.getElementById(cfg.area);
-    var grid = document.getElementById(cfg.grid);
-    var labels = document.getElementById(cfg.labels);
-    var vline = document.getElementById(cfg.vline);
-    var hline = document.getElementById(cfg.hline);
-    var focus = document.getElementById(cfg.focus);
-    var tooltip = document.getElementById(cfg.tooltip);
-    var wrap = document.getElementById(cfg.wrap);
-    var data = cfg.data;
-    var times = cfg.times;
-    var W=760,H=360,left=52,right=34,top=26,bottom=58;
-    var chartW = W-left-right, chartH = H-top-bottom;
-    var min = Math.min.apply(null,data), max = Math.max.apply(null,data);
-    var pad = (max-min)*0.15 || 1;
-    min -= pad; max += pad;
-
-    function X(i){ return left + (i/(data.length-1))*chartW; }
-    function Y(v){ return top + (1 - (v-min)/(max-min))*chartH; }
-
-    // grid and y labels
-    var ghtml = '';
-    var lhtml = '';
-    for(var k=0;k<5;k++){
-      var val = min + (max-min)*(k/4);
-      var y = Y(val);
-      ghtml += '<line x1="'+left+'" x2="'+(W-right)+'" y1="'+y+'" y2="'+y+'" stroke="rgba(255,255,255,.09)" stroke-width="1"/>';
-      lhtml += '<text x="8" y="'+(y+5)+'" fill="#9aa3af" font-size="19">'+val.toFixed(0)+'</text>';
+  // All series are invented fixtures for interface tests, not exchange data.
+  function pct(v){return (v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2)+'%';}
+  function direction(v){return v>0?'up':v<0?'down':'flat';}
+  function pad2(n){return ('0'+n).slice(-2);}
+  function stamp(t, intraday){var d=new Date(t);return intraday?pad2(d.getUTCHours())+':'+pad2(d.getUTCMinutes()):d.getUTCFullYear()+'-'+pad2(d.getUTCMonth()+1)+'-'+pad2(d.getUTCDate());}
+  function sample(cfg,range){
+    var values=cfg.data.slice(), end=Date.UTC(2026,11,4,16), times=[], base=cfg.base, i, start, n, k;
+    values[values.length-1]=base*(1+cfg.daily/100);
+    if(range==='1D'||range==='1H'||range==='5H'){
+      var first=range==='1H'?values.length-3:range==='5H'?values.length-11:0;
+      values=values.slice(first);
+      if(range!=='1D')base=values[0];
+      for(i=0;i<values.length;i++)times.push(end-(values.length-1-i)*1800000);
+    }else{
+      var durations={'1W':7,'1M':30,'1Y':365,'5Y':1826,'MAX':3652};
+      var returns=cfg.longReturns;
+      n=range==='1W'?8:range==='1M'?16:37;
+      var last=values[values.length-1];base=last/(1+returns[range]/100);
+      start=end-durations[range]*86400000;values=[];
+      for(i=0;i<n;i++){
+        k=i/(n-1);
+        var wiggle=Math.sin(k*Math.PI)*(Math.sin(i*1.72+cfg.seed)*0.07+Math.sin(i*.62)*0.045);
+        values.push(base+(last-base)*k+base*wiggle);
+        times.push(start+(end-start)*k);
+      }
+      values[0]=base;values[n-1]=last;
     }
-    var xMarks = [0, Math.floor((data.length-1)*0.25), Math.floor((data.length-1)*0.5), Math.floor((data.length-1)*0.75), data.length-1];
-    xMarks.forEach(function(idx){
-      var x = X(idx);
-      lhtml += '<text x="'+(x-12)+'" y="'+(H-18)+'" fill="#9aa3af" font-size="19">'+times[idx]+'</text>';
-    });
-    function setSvgContent(target,markup){
-      var parsed=new DOMParser().parseFromString('<svg xmlns="http://www.w3.org/2000/svg">'+markup+'</svg>','image/svg+xml');
-      while(target.firstChild)target.removeChild(target.firstChild);
-      var nodes=parsed.documentElement.childNodes;
-      for(var j=0;j<nodes.length;j++)target.appendChild(document.importNode(nodes[j],true));
-    }
-    setSvgContent(grid,ghtml);setSvgContent(labels,lhtml);
-
-    var d = '';
-    data.forEach(function(v,i){ d += (i?'L':'M') + X(i) + ' ' + Y(v) + ' '; });
-    line.setAttribute('d', d.trim());
-    var ad = d + 'L ' + X(data.length-1) + ' ' + (H-bottom) + ' L ' + X(0) + ' ' + (H-bottom) + ' Z';
-    area.setAttribute('d', ad.trim());
-
-    function updateAt(index){
-      if(index < 0) index = 0; if(index > data.length-1) index = data.length-1;
-      var x = X(index), y = Y(data[index]);
-      vline.setAttribute('x1',x); vline.setAttribute('x2',x);
-      hline.setAttribute('y1',y); hline.setAttribute('y2',y);
-      focus.setAttribute('cx',x); focus.setAttribute('cy',y);
-      vline.style.display = hline.style.display = focus.style.display = 'block';
-      tooltip.innerHTML = data[index].toFixed(2) + ' USD<span class="small">' + times[index] + '</span>';
-      tooltip.style.display = 'block';
-      // position in CSS px relative to wrap
-      var rect = svg.getBoundingClientRect();
-      var wrapRect = wrap.getBoundingClientRect();
-      var px = (x/W) * svg.clientWidth+10;
-      var py = (y/H) * svg.clientHeight+10;
-      var half=tooltip.offsetWidth/2+5;
-      tooltip.style.left=Math.max(half,Math.min(wrap.clientWidth-half,px))+'px';
-      tooltip.style.top=(py>tooltip.offsetHeight+14?py-tooltip.offsetHeight-12:py+14)+'px';
-    }
-
-    function interact(clientX){
-      var rect = svg.getBoundingClientRect();
-      var xpx = clientX - rect.left;
-      var xsvg = (xpx / rect.width) * W;
-      var index = Math.round((xsvg-left)/chartW*(data.length-1));
-      updateAt(index);
-    }
-
-    svg.addEventListener('mousemove', function(e){ interact(e.clientX); });
-    svg.addEventListener('mouseleave', function(){ tooltip.style.display='none'; vline.style.display=hline.style.display=focus.style.display='none'; });
-    svg.addEventListener('touchstart', function(e){ if(e.touches[0]) interact(e.touches[0].clientX); }, false);
-    svg.addEventListener('touchmove', function(e){ if(e.touches[0]) interact(e.touches[0].clientX); }, false);
-    svg.addEventListener('click', function(e){ interact(e.clientX); });
-
-
+    return {data:values.map(function(v){return (v/base-1)*100;}),times:times,intraday:range==='1H'||range==='5H'||range==='1D'};
   }
-
-  createChart({
-    svg:'chart1', line:'line1', area:'area1', grid:'grid1', labels:'labels1', vline:'vline1', hline:'hline1', focus:'focus1', tooltip:'tooltip1', wrap:'chartWrap1',
-    times:['10:00','10:30','11:00','11:30','12:00','12:30','13:00','13:30','14:00','14:30','15:00','15:30','16:00'],
-    data:[140.1,138.2,136.9,137.8,139.2,138.4,137.9,138.9,139.0,139.4,138.2,137.6,138.8]
-  });
-  createChart({
-    svg:'chart2', line:'line2', area:'area2', grid:'grid2', labels:'labels2', vline:'vline2', hline:'hline2', focus:'focus2', tooltip:'tooltip2', wrap:'chartWrap2',
-    times:['10:00','10:30','11:00','11:30','12:00','12:30','13:00','13:30','14:00','14:30','15:00','15:30','16:00'],
-    data:[241.0,241.8,243.0,242.4,243.9,244.8,246.2,245.8,246.9,247.6,247.1,248.1,249.2]
-  });
+  function createChart(cfg){
+    var svg=document.getElementById(cfg.svg), line=document.getElementById(cfg.line), area=document.getElementById(cfg.area), grid=document.getElementById(cfg.grid), labels=document.getElementById(cfg.labels), vline=document.getElementById(cfg.vline), hline=document.getElementById(cfg.hline), focus=document.getElementById(cfg.focus), tooltip=document.getElementById(cfg.tooltip), wrap=document.getElementById(cfg.wrap);
+    var section=wrap.parentNode.parentNode.parentNode.parentNode;
+    var buttons=section.querySelectorAll('.range-btn'), headline=section.querySelector('.big-move'), caption=section.querySelector('.period-caption'), metrics=section.querySelectorAll('.m-value');
+    var W=760,H=360,left=86,right=32,top=22,bottom=52,chartW=W-left-right,chartH=H-top-bottom;
+    var data,times,intraday,min,max;
+    function X(i){return left+i/(data.length-1)*chartW;}
+    function Y(v){return top+(1-(v-min)/(max-min))*chartH;}
+    function add(target,tag,attrs,text){var el=document.createElementNS('http://www.w3.org/2000/svg',tag);for(var key in attrs){if(attrs.hasOwnProperty(key))el.setAttribute(key,attrs[key]);}if(text!==undefined)el.textContent=text;target.appendChild(el);return el;}
+    function clear(target){while(target.firstChild)target.removeChild(target.firstChild);}
+    function hide(){tooltip.style.display='none';vline.style.display=hline.style.display=focus.style.display='none';}
+    function render(range){
+      var series=sample(cfg,range);data=series.data;times=series.times;intraday=series.intraday;
+      var lo=Math.min.apply(null,data),hi=Math.max.apply(null,data),last=data[data.length-1];
+      min=Math.min(lo,0);max=Math.max(hi,0);var pad=(max-min)*.12||1;min-=pad;max+=pad;
+      var color=last>0?'#39d98a':last<0?'#ff6b6b':'#9aa3af';
+      headline.textContent=pct(last);headline.className='big-move '+direction(last);
+      caption.textContent=range+' · '+(range==='1D'?'vs previous close':'vs first point')+' · Demo';
+      [data[0],hi,lo,last].forEach(function(v,i){metrics[i].textContent=pct(v);metrics[i].className='m-value '+direction(v);});
+      for(var i=0;i<buttons.length;i++){var active=buttons[i].textContent===range;buttons[i].className='range-btn'+(active?' active':'');buttons[i].setAttribute('aria-pressed',active?'true':'false');}
+      clear(grid);clear(labels);hide();
+      for(var k=0;k<5;k++){
+        var val=min+(max-min)*k/4,y=Y(val);
+        add(grid,'line',{x1:left,x2:W-right,y1:y,y2:y,stroke:'#434954','stroke-width':1});
+        add(labels,'text',{x:left-8,y:y+5,fill:'#aeb5c2','font-size':16,'text-anchor':'end'},pct(val));
+      }
+      add(grid,'line',{x1:left,x2:W-right,y1:Y(0),y2:Y(0),stroke:'#9099a8','stroke-dasharray':'4 6','stroke-width':1.4});
+      var marks=data.length<=3?[0,1,2]:[0,Math.floor((data.length-1)*.25),Math.floor((data.length-1)*.5),Math.floor((data.length-1)*.75),data.length-1];
+      marks.forEach(function(idx,j){var t=stamp(times[idx],intraday);add(labels,'text',{x:X(idx),y:H-17,fill:'#aeb5c2','font-size':16,'text-anchor':j===0?'start':j===marks.length-1?'end':'middle'},t);});
+      var d='';data.forEach(function(v,i){d+=(i?'L':'M')+X(i)+' '+Y(v)+' ';});
+      line.setAttribute('d',d);line.setAttribute('stroke',color);focus.setAttribute('fill',color);focus.setAttribute('stroke','#e2e8ef');
+      area.setAttribute('d',d+'L '+X(data.length-1)+' '+(H-bottom)+' L '+X(0)+' '+(H-bottom)+' Z');area.setAttribute('fill',color);area.setAttribute('fill-opacity','.11');
+      vline.setAttribute('y1',top);vline.setAttribute('y2',H-bottom);hline.setAttribute('x1',left);hline.setAttribute('x2',W-right);
+    }
+    function interact(clientX){
+      var rect=svg.getBoundingClientRect();if(!rect.width)return;
+      var idx=Math.round(((clientX-rect.left)/rect.width*W-left)/chartW*(data.length-1));idx=Math.max(0,Math.min(data.length-1,idx));
+      var x=X(idx),y=Y(data[idx]);vline.setAttribute('x1',x);vline.setAttribute('x2',x);hline.setAttribute('y1',y);hline.setAttribute('y2',y);focus.setAttribute('cx',x);focus.setAttribute('cy',y);
+      vline.style.display=hline.style.display=focus.style.display='block';
+      tooltip.textContent=pct(data[idx]);var small=document.createElement('span');small.className='small';small.textContent=stamp(times[idx],intraday)+(intraday?' ET (demo)':' · Demo');tooltip.appendChild(small);tooltip.style.display='block';
+      var px=x/W*svg.clientWidth+10,py=y/H*svg.clientHeight+10,half=tooltip.offsetWidth/2+5;tooltip.style.left=Math.max(half,Math.min(wrap.clientWidth-half,px))+'px';tooltip.style.top=(py>tooltip.offsetHeight+14?py-tooltip.offsetHeight-12:py+14)+'px';
+    }
+    svg.addEventListener('mousemove',function(e){interact(e.clientX);},false);svg.addEventListener('mouseleave',hide,false);
+    svg.addEventListener('touchstart',function(e){if(e.touches.length===1){e.preventDefault();interact(e.touches[0].clientX);}},false);
+    svg.addEventListener('touchmove',function(e){if(e.touches.length===1){e.preventDefault();interact(e.touches[0].clientX);}},false);
+    svg.addEventListener('click',function(e){interact(e.clientX);},false);
+    for(var i=0;i<buttons.length;i++)buttons[i].addEventListener('click',function(){render(this.textContent);},false);
+    render('1D');
+  }
+  createChart({svg:'chart1',line:'line1',area:'area1',grid:'grid1',labels:'labels1',vline:'vline1',hline:'hline1',focus:'focus1',tooltip:'tooltip1',wrap:'chartWrap1',base:150.56,daily:-7.81,seed:1,longReturns:{'1W':-5.3,'1M':8.9,'1Y':37.4,'5Y':185,'MAX':310},data:[140.1,138.2,136.9,137.8,139.2,138.4,137.9,138.9,139.0,139.4,138.2,137.6,138.8]});
+  createChart({svg:'chart2',line:'line2',area:'area2',grid:'grid2',labels:'labels2',vline:'vline2',hline:'hline2',focus:'focus2',tooltip:'tooltip2',wrap:'chartWrap2',base:240.91,daily:3.44,seed:2,longReturns:{'1W':6.2,'1M':-4.1,'1Y':19.3,'5Y':82,'MAX':205},data:[241.0,241.8,243.0,242.4,243.9,244.8,246.2,245.8,246.9,247.6,247.1,248.1,249.2]});
 
   // Inactivity return home (demo)
   var idleTimer;
