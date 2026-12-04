@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>BatInvest v0.6 — iPad 2 preview</title>
+<title>BatInvest v0.7 — iPad 2 preview</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <style>
@@ -196,6 +196,25 @@ button,input,select,textarea{font-family:Arial,sans-serif;} button{cursor:pointe
 .setting-row .symbol{font-weight:bold;font-size:21px;width:160px;} .setting-row .name{-webkit-flex:1;flex:1;font-size:15px;} .setting-row button{min-width:42px;}
 .settings-list{max-height:270px;overflow-y:auto;-webkit-overflow-scrolling:touch;} .settings-line{margin:8px 0;} .close{float:right;}
 #storageStatus{color:#f3c376;} #notice{position:absolute;bottom:43px;right:22px;z-index:25;background:#455362;color:white;padding:10px 16px;border-radius:8px;display:none;font-size:16px;}
+
+/* v0.7: high-contrast dark charcoal theme, flat surfaces for the legacy LCD. */
+html,body{background:#101216;color:#f5f6f7;}
+.app{background:#101216;}
+.card{background:#15181d;border-color:#292d34;box-shadow:none;}
+.asset-row,.statbox,.metric,.mini{background:#1b1e23;border-color:#30343b;}
+.pill,.range-btn,.home-btn,.refresh-btn,.preview-tools button{background:#20242a;border-color:#3a4049;color:#f5f6f7;}
+.range-btn.active{background:#303e50;border-color:#6a8eb8;color:#ffffff;}
+.refresh-btn:active,.home-btn:active{background:#363e49;}
+.chart-wrap{background:#121419;border-color:#30343b;}
+.tooltip{background:#20242a;color:#ffffff;border:1px solid #676f7c;box-shadow:none;}
+.tooltip .small{color:#d1d6df;}
+.company,.card-sub,.detail-sub,.stat-label,.mini .label,.period-caption,.metric .m-label{color:#bfc5ce;}
+.statusbar{color:#c4cbd4;opacity:1;}
+.overlay{background:rgba(12,14,17,.94);}
+.dialog{background:#171a1f;border-color:#3b424d;}
+.dialog button,.dialog select,.dialog input,.dialog textarea,.setting-row{background:#20242a;border-color:#444b55;}
+#notice{background:#292f38;border:1px solid #535d6b;}
+.preview-shell{outline-color:#434954;}
 </style></head><body>
 <div class="preview-tools" id="previewTools">
   <h1>BatInvest · iPad 2 preview</h1>
@@ -205,10 +224,10 @@ button,input,select,textarea{font-family:Arial,sans-serif;} button{cursor:pointe
   <div class="ruler" id="ruler"></div><p>Adjust the slider until this line measures exactly 10 cm on your monitor.</p>
 </div>
 <div class="preview-shell" id="previewShell"><div class="app" id="app">
-<div class="statusbar"><div id="clock"></div><div>BatInvest v0.6</div></div>
+<div class="statusbar"><div id="clock"></div><div>BatInvest v0.7</div></div>
 <div class="topmeta"><div><div class="brand">BatInvest</div><div class="card-sub" id="modeLabel">DEMO · Sample data only</div></div><div class="submeta"><div class="pill" id="feedStatus">Market: Demo · Updated: —</div>
 <button class="refresh-btn" id="refreshBtn" type="button" title="Refresh BatInvest" aria-label="Refresh BatInvest"><svg viewBox="0 0 32 32"><path d="M26 13a10 10 0 0 0-17-5L5 12 M5 5v7h7 M6 19a10 10 0 0 0 17 5l4-4 M27 27v-7h-7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-<button class="refresh-btn" id="settingsBtn" type="button" title="Settings" aria-label="Settings"><svg viewBox="0 0 32 32"><path d="M5 8h22M5 16h22M5 24h22" stroke="currentColor" stroke-width="2.5" fill="none"/><circle cx="11" cy="8" r="3" fill="#303741" stroke="currentColor" stroke-width="2"/><circle cx="22" cy="16" r="3" fill="#303741" stroke="currentColor" stroke-width="2"/><circle cx="14" cy="24" r="3" fill="#303741" stroke="currentColor" stroke-width="2"/></svg></button></div></div>
+<button class="refresh-btn" id="settingsBtn" type="button" title="Settings" aria-label="Settings"><svg viewBox="0 0 32 32"><path d="M5 8h22M5 16h22M5 24h22" stroke="currentColor" stroke-width="2.5" fill="none"/><circle cx="11" cy="8" r="3" fill="#20242a" stroke="currentColor" stroke-width="2"/><circle cx="22" cy="16" r="3" fill="#20242a" stroke="currentColor" stroke-width="2"/><circle cx="14" cy="24" r="3" fill="#20242a" stroke="currentColor" stroke-width="2"/></svg></button></div></div>
 <div class="carousel-wrap" id="wrap"><div class="carousel" id="carousel"></div></div><div class="nav-dots" id="navDots"></div><div id="notice" role="status"></div>
 <div class="overlay" id="settings"><div class="dialog"><button class="close" id="closeSettings">Done</button><h2>Settings</h2><p>Watchlist only. No account, money or broker credentials. Your configuration stays in this browser.</p>
 <div class="settings-line"><label for="sort">Sort:</label><select id="sort"><option value="custom">Custom order</option><option value="best">Best first</option><option value="worst">Worst first</option><option value="az">A–Z</option></select> <label for="mode">Data:</label><select id="mode"><option value="demo">Demo</option><option value="official">Official only (not connected)</option></select></div>
