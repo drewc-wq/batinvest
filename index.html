@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>BatInvest v0.14 — BatRiddle</title>
+<title>BatInvest v0.15 — BatRiddle</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <style>
@@ -286,6 +286,24 @@ body.presentation .preview-shell{outline:0;border-radius:0;}
 .rActions{-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:9px 0;}.rActions button{margin-right:8px!important;}.rActions span{color:#becac1;}
 .rArchiveRow{display:-webkit-flex;display:flex;width:100%;text-align:left;-webkit-align-items:center;align-items:center;margin:4px 0!important;}.rArchiveRow b{width:24%;font-size:15px;}.rArchiveRow span{-webkit-flex:1;flex:1;font-size:17px;}.rArchiveRow small{font-size:14px;color:#bcc8c0;}
 #rStorage{font-size:13px;color:#c7cfc9;margin:6px 0 0;-webkit-flex-shrink:0;flex-shrink:0;}
+
+/* v0.15: persistent navigation rail; original modules and storage untouched. */
+.app{padding-left:152px;}
+#sideMenu{position:absolute;left:0;top:0;bottom:0;width:152px;background:#15181d;border-right:1px solid #30343b;padding:18px 10px 12px;z-index:24;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;}
+.side-brand{font-size:21px;font-weight:800;letter-spacing:.3px;padding:8px 8px 22px;color:#f5f6f7;}
+.side-label{font-size:11px;letter-spacing:1.5px;color:#aeb5c2;padding:8px 8px;}
+.side-link{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;width:100%;min-height:54px;margin:3px 0;padding:9px 8px;text-align:left;background:transparent;border:1px solid transparent;border-radius:9px;color:#c5cbd4;font-size:16px;}
+.side-link svg{width:24px;height:24px;margin-right:8px;-webkit-flex-shrink:0;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.side-link.selected{background:#26332f;border-color:#436453;color:#a1e5b4;font-weight:bold;}
+.side-link:active{background:#303943;}.side-bottom{margin-top:auto;}.side-foot{font-size:11px;color:#aeb5c2;padding:12px 8px;line-height:1.5;}
+.page{-webkit-flex:0 0 872px;flex:0 0 872px;width:872px;min-width:872px;padding-left:14px;padding-right:14px;}
+.topmeta{padding-left:14px;padding-right:14px;}.statusbar{padding-left:14px;padding-right:14px;}
+#riddleBtn,#homeBtn,#settingsBtn{display:none;}
+.overlay{left:152px;padding:14px;}#riddle{padding:14px;}#rClose{display:none;}
+.nav-dots button,.nav-dots button.active{width:22px;min-width:22px;margin:0 1px;}.nav-dots button:after{left:6px;}.nav-dots button.active:after{left:1px;width:20px;}
+.range-row{padding-left:4px;padding-right:4px;}.range-btn{min-width:0;padding:7px 3px;font-size:18px;}
+.combined-summary .summary-page{padding:14px;}.combined-summary .stat-value{font-size:24px;}.combined-summary .market-summary .stat-value{font-size:25px;}
+.rLevel strong{font-size:20px;}.rLevel span{font-size:17px;}
 </style></head><body>
 <div class="preview-tools" id="previewTools">
   <h1>BatInvest · iPad 2 preview</h1>
@@ -295,7 +313,7 @@ body.presentation .preview-shell{outline:0;border-radius:0;}
   <div class="ruler" id="ruler"></div><p>Adjust the slider until this line measures exactly 10 cm on your monitor.</p>
 </div>
 <div class="preview-shell" id="previewShell"><div class="app" id="app">
-<div class="statusbar"><div id="calendarDate"></div><div>BatInvest v0.14</div></div>
+<nav id="sideMenu" aria-label="Main navigation"><div class="side-brand">BAT<span style="color:#83dfa0">.</span></div><div class="side-label">WORKSPACE</div><button type="button" class="side-link" id="sidehome"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v11h5v-7h4v7h5V10"/></svg><span>Home</span></button><button type="button" class="side-link" id="sideinvest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M6 15l5-5 4 3 6-7"/></svg><span>BatInvest</span></button><button type="button" class="side-link" id="sideriddle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8a4 4 0 1 1 7 3c-2 2-3 2-3 5M12 20h.01"/></svg><span>BatRiddle</span></button><div class="side-bottom"><div class="side-label">SYSTEM</div><button type="button" class="side-link" id="siderefresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 9a8 8 0 0 0-14-4L3 8m0-5v5h5m-4 7a8 8 0 0 0 14 4l3-3m0 5v-5h-5"/></svg><span>Refresh</span></button><button type="button" class="side-link" id="sidesettings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/><circle cx="8" cy="6" r="2" fill="#15181d"/><circle cx="16" cy="12" r="2" fill="#15181d"/><circle cx="10" cy="18" r="2" fill="#15181d"/></svg><span>Settings</span></button><div class="side-foot">v0.15<br>Local dashboard</div></div></nav><div class="statusbar"><div id="calendarDate"></div><div>BatInvest v0.15</div></div>
 <div class="topmeta"><div><div class="brand">BatInvest</div><div class="card-sub" id="modeLabel">DEMO · Sample data only</div></div><div class="submeta"><div class="pill" id="feedStatus">Market: Demo · Updated: —</div>
 <button class="refresh-btn" id="riddleBtn" type="button" title="BatRiddle" aria-label="BatRiddle">?</button><button class="refresh-btn" id="homeBtn" type="button" title="Home" aria-label="Home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 15L16 5l12 10M8 13v14h6v-8h4v8h6V13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <button class="refresh-btn" id="refreshBtn" type="button" title="Refresh BatInvest" aria-label="Refresh BatInvest"><svg viewBox="0 0 32 32"><path d="M26 13a10 10 0 0 0-17-5L5 12 M5 5v7h7 M6 19a10 10 0 0 0 17 5l4-4 M27 27v-7h-7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -447,7 +465,7 @@ for(var i=0;i<shown.length;i++)html+=chartMarkup(shown[i],i);
 html+='<section class="page"><div class="combined-summary"><div class="card summary-page today-summary"><h2>Today</h2><div class="card-sub">'+(state.mode==='demo'?'Sample daily movements · not real prices':'Verified market data not connected')+'</div><div class="summary-grid">'+cardstat('Best performer',best?esc(best.ticker)+' '+fmt(val(best)):'N/A',best?cls(val(best)):'flat')+cardstat('Worst performer',worst?esc(worst.ticker)+' '+fmt(val(worst)):'N/A',worst?cls(val(worst)):'flat')+cardstat('Advancing',good.length?up+' / '+good.length:'N/A','up')+cardstat('Declining',good.length?down+' / '+good.length:'N/A','down')+cardstat('Unchanged',good.length?good.length-up-down:'N/A','flat')+cardstat('Unavailable',shown.length-good.length)+'</div></div>';
 html+='<div class="card summary-page market-summary"><h2>Market Status</h2><div class="card-sub">Official exchange data only · no provider connected</div><div class="summary-grid">'+cardstat('Market status','Unavailable','flat')+cardstat('Last official update','—')+cardstat('Data source','Not connected')+cardstat('Data delay','Unknown')+'</div></div></div></section>';
 carousel.innerHTML=html;total=shown.length+2;viewport=el('scrollViewport');content=el('scrollContent');layoutRows();var dots='';for(i=0;i<total;i++)dots+='<button type="button" data-page="'+i+'" aria-label="Page '+(i+1)+'"></button>';el('navDots').innerHTML=dots;el('modeLabel').textContent=state.mode==='demo'?'DEMO · Sample data only':'OFFICIAL ONLY · No feed connected';el('feedStatus').textContent=state.mode==='demo'?'Market: Demo · Updated: Sample data':'Market: Unknown · Updated: —';goTo(0);}
-function goTo(i){cancelGesture();page=Math.max(0,Math.min(total-1,i));carousel.style.webkitTransform=carousel.style.transform='translateX('+(-100*page)+'%)';var dots=el('navDots').querySelectorAll('button');for(var j=0;j<dots.length;j++)dots[j].className=j===page?'active':'';var k=page-1;if(k>=0&&k<shown.length&&val(shown[k])!==null&&!charts[k]){createChart(cfgFor(shown[k],k));charts[k]=true;}if(page===0){offset=0;content.style.webkitTransform=content.style.transform='translateY(0px)';}}
+function goTo(i){cancelGesture();page=Math.max(0,Math.min(total-1,i));carousel.style.webkitTransform=carousel.style.transform='translateX('+(-100*page)+'%)';var dots=el('navDots').querySelectorAll('button');for(var j=0;j<dots.length;j++)dots[j].className=j===page?'active':'';var k=page-1;if(k>=0&&k<shown.length&&val(shown[k])!==null&&!charts[k]){createChart(cfgFor(shown[k],k));charts[k]=true;}if(page===0){offset=0;content.style.webkitTransform=content.style.transform='translateY(0px)';}sideUpdate();}
 function ancestor(target,attr,stop){while(target&&target!==stop){if(target.getAttribute&&target.getAttribute(attr)!==null)return target;target=target.parentNode;}return null;}
 carousel.addEventListener('click',function(e){var a=ancestor(e.target,'data-asset',carousel);if(a){if(Date.now()<suppressClickUntil){e.preventDefault();return;}goTo(Number(a.getAttribute('data-asset'))+1);}},false);
 el('navDots').onclick=function(e){var d=ancestor(e.target,'data-page',this);if(d)goTo(Number(d.getAttribute('data-page')));};
@@ -486,7 +504,7 @@ function frame(t){if(lastFrame&&state.scrollDelay>0&&page===0&&cycle&&!settingOp
 function message(s){el('settingsMessage').textContent=s;}
 function settingsDraw(){el('sort').value=state.sort;el('mode').value=state.mode;el('homeDelay').value=String(state.homeDelay);el('scrollDelay').value=String(state.scrollDelay);var h='';state.items.forEach(function(a,i){h+='<div class="setting-row"><span class="symbol">'+esc(a.ticker)+'</span><span class="name">'+esc(a.name)+'</span><button data-move="'+i+':-1" '+(i===0?'disabled':'')+'>↑</button><button data-move="'+i+':1" '+(i===state.items.length-1?'disabled':'')+'>↓</button><button data-remove="'+i+'">Remove</button></div>';});el('settingsList').innerHTML=h;storageText();}
 function changed(){persist();settingsDraw();draw();pauseAuto();resetIdle();}
-el('settingsBtn').onclick=function(){settingOpen=true;el('settings').style.display='block';settingsDraw();message('');};
+el('settingsBtn').onclick=function(){settingOpen=true;el('settings').style.display='block';settingsDraw();message('');sideUpdate();};
 function closeSettings(){settingOpen=false;el('settings').style.display='none';el('backupBox').style.display='none';el('backupText').value='';pauseAuto();resetIdle();goTo(0);}
 el('homeBtn').onclick=function(){if(settingOpen)closeSettings();else goTo(0);resetIdle();};el('closeSettings').onclick=closeSettings;el('sort').onchange=function(){state.sort=this.value;changed();};el('mode').onchange=function(){state.mode=this.value;changed();};
 el('homeDelay').onchange=function(){var v=Number(this.value);if(homeDelays.indexOf(v)>=0){state.homeDelay=v;persist();resetIdle();}};
@@ -572,8 +590,8 @@ function rPuzzle(day,level){
 }
 function rStatus(){var e=el('rStorage');if(e)e.textContent=rStorage?'Progress saved on this device.':rReadError?'Saved progress could not be read. Export this session before closing; do not overwrite an existing backup.':'Storage unavailable — progress is in memory only. Export a backup before closing.';}
 function rCapture(){var e=el('rNotes');if(e&&rOpen&&rTab==='puzzle'){var v=rRec(rDay,rLevel);if(v.notes!==e.value){rPut(rDay,rLevel,{notes:e.value.slice(0,2000),solved:v.solved});}}}
-function rClose(){rCapture();rOpen=false;el('riddle').style.display='none';pauseAuto();}
-function rOpenModule(){el('notice').style.display='none';if(settingOpen)closeSettings();cancelGesture();rOpen=true;rTab='today';rDay=dayNow();rShow=0;rSolution=false;el('riddle').style.display='block';rRender();resetIdle();}
+function rClose(){rCapture();rOpen=false;el('riddle').style.display='none';pauseAuto();sideUpdate();}
+function rOpenModule(){el('notice').style.display='none';if(settingOpen)closeSettings();cancelGesture();rOpen=true;rTab='today';rDay=dayNow();rShow=0;rSolution=false;el('riddle').style.display='block';rRender();resetIdle();sideUpdate();}
 function rGoto(tab){rCapture();rTab=tab;rShow=0;rSolution=false;rRender();}
 function rSelect(d,l){rCapture();rDay=d;rLevel=l;rTab='puzzle';rShow=0;rSolution=false;rRender();}
 function rStats(){var today=dayNow(),start=Math.min(rState.start,today),solved=0,keys=Object.keys(rState.records);for(var i=0;i<keys.length;i++){var d=Number(keys[i].split(':')[0]);if(d>=start&&d<=today&&rState.records[keys[i]].solved)solved++;}return {solved:solved,pending:Math.max(0,(today-start)*3-solved+ [0,1,2].filter(function(l){return rRec(today,l).solved;}).length),days:today-start};}
@@ -600,6 +618,15 @@ el('rBody').onclick=function(e){var a=ancestor(e.target,'data-rday',this),f=ance
 var rLastDay=dayNow();function rTick(){var d=dayNow();if(d!==rLastDay){rLastDay=d;if(rOpen){rCapture();if(rTab==='puzzle'){el('rDate').textContent=dateText(d);var st=rStats();el('rStats').textContent=st.solved+' solved  ·  '+st.pending+' past challenges pending';}else if(rTab!=='backup'){rPage=0;rRender();}}}}
 setInterval(rTick,15000);window.addEventListener('focus',rTick,false);window.addEventListener('pageshow',rTick,false);document.addEventListener('visibilitychange',rTick,false);document.addEventListener('webkitvisibilitychange',rTick,false);
 
+
+function sideUpdate(){var active=settingOpen?'settings':rOpen?'riddle':page===0?'home':'invest';var names=['home','invest','riddle','settings'];for(var i=0;i<names.length;i++){var b=el('side'+names[i]);b.className='side-link'+(names[i]===active?' selected':'');if(names[i]===active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}}
+var sideLastInvest=0;
+function sideLeave(){if(!rOpen&&!settingOpen)sideLastInvest=page;if(rOpen)rClose();if(settingOpen)closeSettings();}
+el('sidehome').onclick=function(){sideLeave();goTo(0);resetIdle();};
+el('sideinvest').onclick=function(){var target=(!rOpen&&!settingOpen)?page:sideLastInvest;sideLeave();goTo(target);resetIdle();};
+el('sideriddle').onclick=function(){if(rOpen)return;sideLeave();rOpenModule();};
+el('sidesettings').onclick=function(){if(settingOpen)return;sideLeave();el('settingsBtn').onclick();};
+el('siderefresh').onclick=function(){el('refreshBtn').onclick();};
 draw();storageText();resetIdle();window.batinvestLayoutChanged=function(){layoutRows();};
 })();
 </script></body></html>
