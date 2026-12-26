@@ -24,7 +24,7 @@ async function upstream(url,env,ctx,origin,cacheKey,ttl,fx=false){
   const cache=globalThis.caches?.default;
   if(cache){const hit=await cache.match(key);if(hit)return reply(hit.body,200,{'Content-Type':fx?'application/xml; charset=utf-8':'application/json; charset=utf-8'});}
   let res;
-  try{res=await fetch(url,{headers:fx?{'Accept':'application/xml'}:apiHeaders(env),redirect:'error',signal:AbortSignal.timeout(10000)});}catch{return info({error:'Provider connection failed.'},502);}
+  try{res=await fetch(url,{headers:fx?{'Accept':'application/xml'}:apiHeaders(env),redirect:'error',signal:AbortSignal.timeout(25000)});}catch{return info({error:'Provider connection failed.'},502);}
   if(!res.ok)return info({error:'Provider HTTP '+res.status},res.status===429?429:502);
   const ct=res.headers.get('content-type')||'';
   if(!(fx?/xml/i:/json/i).test(ct))return info({error:'Unexpected provider response type.'},502);
@@ -61,11 +61,17 @@ export default {async fetch(req,env,ctx){
     }
     if(p===PREFIX+'cloud-history.json'){
       const symbol=u.searchParams.get('symbol'),type=u.searchParams.get('type');if(!validSymbol(symbol)||!['daily','minute'].includes(type))return info({error:'Invalid history request'},400);
+      const feed=u.searchParams.get('feed')||'iex',window=u.searchParams.get('window')||'full';if(!['iex','sip'].includes(feed)||!['recent','full'].includes(window))return info({error:'Invalid history selection'},400);
       const page=u.searchParams.get('page')||'';if(page.length>512||!/^[A-Za-z0-9_+=\/-]*$/.test(page))return info({error:'Invalid page token'},400);
-      const now=Date.now(),bucket=type==='daily'?3600000:60000;const end=new Date(Math.floor(now/bucket)*bucket-1000).toISOString();
-      const start=type==='daily'?'2016-01-01T00:00:00Z':new Date(Math.floor(now/bucket)*bucket-7*86400000).toISOString();
-      const query=new URLSearchParams({symbols:symbol,start,end,timeframe:type==='daily'?'1Day':'1Min',feed:'iex',adjustment:'split',limit:'10000',sort:'asc'});if(page)query.set('page_token',page);
-      return upstream('https://data.alpaca.markets/v2/stocks/bars?'+query,env,ctx,u.origin,'bars:'+symbol+':'+type+':'+page,type==='daily'?3600:60);
+      // A stable time bucket makes pagination and cache keys deterministic. Free SIP history must be older than 15 minutes.
+      const now=Date.now(),bucket=type==='daily'?3600000:60000;const requested=u.searchParams.get('anchor');
+      const fresh=Math.floor(now/bucket)*bucket;const anchor=requested?Number(requested):fresh;
+      if(!Number.isSafeInteger(anchor)||anchor%bucket!==0||anchor>fresh||anchor<fresh-2*bucket)return info({error:'Invalid history window anchor'},400);
+      const end=new Date(anchor-(feed==='sip'?20*60000:1000)).toISOString().replace('.000Z','Z');
+      const start=type==='minute'?new Date(anchor-7*86400000).toISOString().replace('.000Z','Z'):window==='recent'?new Date(anchor-50*86400000).toISOString().replace('.000Z','Z'):'2016-01-01T00:00:00Z';
+      const query=new URLSearchParams({symbols:symbol,start,end,timeframe:type==='daily'?'1Day':'1Min',feed,adjustment:'split',limit:'10000',sort:'asc'});if(page)query.set('page_token',page);
+      const response=await upstream('https://data.alpaca.markets/v2/stocks/bars?'+query,env,ctx,u.origin,'bars-v231:'+symbol+':'+type+':'+feed+':'+window+':'+anchor+':'+page,type==='daily'?3600:60);
+      const h=new Headers(response.headers);h.set('X-BatInvest-History-Anchor',String(anchor));return new Response(response.body,{status:response.status,headers:h});
     }
     if(p===PREFIX+'cloud-assets.json')return upstream('https://paper-api.alpaca.markets/v2/assets?status=active&asset_class=us_equity',env,ctx,u.origin,'assets',43200);
     if(p===PREFIX+'cloud-fx.xml')return upstream('https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.xml',env,ctx,u.origin,'fx',21600,true);
