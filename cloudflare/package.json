@@ -1,0 +1,1 @@
+{"name":"batinvest-cloud","private":true,"version":"2.3.0","type":"module","scripts":{"deploy":"wrangler deploy","test":"node --test tests/*.test.mjs"},"devDependencies":{"wrangler":"^4.0.0"}}
